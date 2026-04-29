@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Update ogham-chat formula for release tag",
+      "type": "shell",
+      "command": "python3",
+      "args": [
+        "scripts/update_formula_release.py",
+        "--tag",
+        "${input:releaseTag}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Audit ogham-chat formula",
+      "type": "shell",
+      "command": "brew untap jriggles/ogham-chat >/dev/null 2>&1; brew tap jriggles/ogham-chat \"${workspaceFolder}\" && brew audit --strict --formula jriggles/ogham-chat/ogham-chat",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Release bump + audit ogham-chat formula",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Update ogham-chat formula for release tag",
+        "Audit ogham-chat formula"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "releaseTag",
+      "type": "promptString",
+      "description": "Release tag to package (example: v0.1.0-beta.2)",
+      "default": "v0.1.0-beta.1"
+    }
+  ]
+}
