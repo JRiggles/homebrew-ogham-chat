@@ -1,8 +1,8 @@
 class OghamChat < Formula
   desc "Minimal in-terminal chat app built with Textual"
   homepage "https://github.com/JRiggles/ogham-chat"
-  url "https://github.com/JRiggles/ogham-chat/archive/refs/tags/v0.1.0-beta.2.tar.gz"
-  sha256 "c41ef93125c5b0541c6ffe25c82535a58ecc558dcd6402db3fb3906cec9b3b69"
+  url "https://github.com/JRiggles/ogham-chat/archive/refs/tags/v0.1.0-beta.3.tar.gz"
+  sha256 "5453cf205ad3b75c2bceaddba0d1e42e43e4455ad99b2461742c8635506f4857"
   license "MIT"
   head "https://github.com/JRiggles/ogham-chat.git", branch: "main"
 
