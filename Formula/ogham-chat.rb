@@ -6,6 +6,8 @@ class OghamChat < Formula
   license "MIT"
   head "https://github.com/JRiggles/ogham-chat.git", branch: "main"
 
+  preserve_rpath
+
   depends_on "python@3.12"
 
   def install
