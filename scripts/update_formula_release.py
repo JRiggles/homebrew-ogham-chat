@@ -11,11 +11,6 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-def normalize_version(tag: str) -> str:
-    """Convert release tag to Homebrew version string."""
-    return tag[1:] if tag.startswith('v') else tag
-
-
 def compute_sha256(url: str) -> str:
     """Download a URL and return its SHA256 checksum."""
     hasher = hashlib.sha256()
@@ -40,16 +35,13 @@ def replace_once(
     return updated
 
 
-def update_formula(
-    formula_path: Path, repo: str, tag: str
-) -> tuple[str, str, str]:
-    """Update formula with codeload tarball URL, checksum, and version."""
+def update_formula(formula_path: Path, repo: str, tag: str) -> tuple[str, str]:
+    """Update formula with GitHub archive tarball URL and checksum."""
     if not formula_path.exists():
         raise FileNotFoundError(f'Formula not found: {formula_path}')
 
-    tarball_url = f'https://codeload.github.com/{repo}/tar.gz/refs/tags/{tag}'
+    tarball_url = f'https://github.com/{repo}/archive/refs/tags/{tag}.tar.gz'
     checksum = compute_sha256(tarball_url)
-    version = normalize_version(tag)
 
     content = formula_path.read_text(encoding='utf-8')
     content = replace_once(
@@ -61,15 +53,9 @@ def update_formula(
         content,
         'sha256',
     )
-    content = replace_once(
-        r'^\s*version\s+"[^"]+"\s*$',
-        f'  version "{version}"',
-        content,
-        'version',
-    )
 
     formula_path.write_text(content, encoding='utf-8')
-    return tarball_url, checksum, version
+    return tarball_url, checksum
 
 
 def parse_args() -> argparse.Namespace:
@@ -97,7 +83,7 @@ def main() -> int:
     """Run the updater script."""
     args = parse_args()
     try:
-        tarball_url, checksum, version = update_formula(
+        tarball_url, checksum = update_formula(
             Path(args.formula), args.repo, args.tag
         )
     except Exception as exc:  # noqa: BLE001 - Surface clear failure in task output
@@ -106,7 +92,6 @@ def main() -> int:
 
     print('Updated formula:')
     print(f'  tag: {args.tag}')
-    print(f'  version: {version}')
     print(f'  url: {tarball_url}')
     print(f'  sha256: {checksum}')
     return 0
